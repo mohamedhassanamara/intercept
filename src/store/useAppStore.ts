@@ -27,6 +27,7 @@ type AppState = {
   addWish: (title: string, price: number) => Promise<void>;
   removeWish: (id: number) => Promise<void>;
   resetAll: () => Promise<void>;
+  importEvents: (events: NewCravingEvent[]) => Promise<void>;
 };
 
 function toMessage(error: unknown): string {
@@ -80,6 +81,12 @@ export const useAppStore = create<AppState>()((set, get) => ({
   removeEvent: async (id) => {
     await repo.deleteEvent(id);
     set((state) => ({ events: state.events.filter((e) => e.id !== id) }));
+  },
+
+  importEvents: async (input) => {
+    await repo.insertEvents(input);
+    const events = await repo.listEvents();
+    set({ events });
   },
 
   setSelfie: async (selfie) => {

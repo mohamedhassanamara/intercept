@@ -144,6 +144,33 @@ export async function deleteEvent(id: number): Promise<void> {
   await db.runAsync('DELETE FROM events WHERE id = ?', [id]);
 }
 
+export async function countEventsByType(): Promise<{ resisted: number; slip: number }> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ type: string; n: number }>(
+    'SELECT type, COUNT(*) AS n FROM events GROUP BY type',
+  );
+  const counts = { resisted: 0, slip: 0 };
+  for (const row of rows) {
+    if (row.type === 'resisted' || row.type === 'slip') {
+      counts[row.type] = row.n;
+    }
+  }
+  return counts;
+}
+
+export async function insertEvents(events: readonly NewCravingEvent[]): Promise<void> {
+  const db = await getDb();
+  await db.withTransactionAsync(async () => {
+    for (const event of events) {
+      await db.runAsync(
+        `INSERT INTO events (type, at, cigarettes, trigger_kind, missing_countermeasure, source, note)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [event.type, event.at, event.cigarettes, event.trigger, event.missing, event.source, event.note],
+      );
+    }
+  });
+}
+
 // ---------- selfies ----------
 
 export async function upsertSelfie(selfie: MilestoneSelfie): Promise<void> {
@@ -198,20 +225,4 @@ export async function resetAllData(): Promise<void> {
       'DELETE FROM events; DELETE FROM settings; DELETE FROM milestone_selfies; DELETE FROM wishlist;',
     );
   });
-}
-
-// ---------- utils ----------
-
-export async function countEventsByType(): Promise<{ resisted: number; slip: number }> {
-  const db = await getDb();
-  const rows = await db.getAllAsync<{ type: string; n: number }>(
-    'SELECT type, COUNT(*) AS n FROM events GROUP BY type',
-  );
-  const counts = { resisted: 0, slip: 0 };
-  for (const row of rows) {
-    if (row.type === 'resisted' || row.type === 'slip') {
-      counts[row.type] = row.n;
-    }
-  }
-  return counts;
 }
