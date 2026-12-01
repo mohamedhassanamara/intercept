@@ -1,53 +1,125 @@
-import { Link, router } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { Screen } from '@/components/Screen';
-import { ScreenTitle } from '@/components/ScreenTitle';
-import { colors, font, radius, spacing } from '@/theme/theme';
+import { router } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
+import { NextMilestoneCard } from "@/components/NextMilestoneCard";
+import { ProgressDial } from "@/components/ProgressDial";
+import { Screen } from "@/components/Screen";
+import { SosButton } from "@/components/SosButton";
+import { StatCard } from "@/components/StatCard";
+import { computeProgress, formatPercent } from "@/domain/calc";
+import { formatDateTime, formatMoney } from "@/domain/format";
+import { nextMilestone } from "@/domain/milestones";
+import { formatElapsed } from "@/domain/time";
+import { useNow } from "@/hooks/useNow";
+import { useAppStore } from "@/store/useAppStore";
+import { colors, font, spacing } from "@/theme/theme";
 
 export default function TodayScreen() {
+  const settings = useAppStore((s) => s.settings);
+  const events = useAppStore((s) => s.events);
+  const now = useNow(1_000);
+
+  if (!settings) return null;
+
+  const progress = computeProgress(settings, events, now);
+  const packsNotBought = progress.avoidedCigarettes / settings.cigsPerPack;
+  const perDaySaved =
+    (settings.packPrice / settings.cigsPerPack) * settings.cigsPerDay;
+  const milestone = nextMilestone(progress.elapsedMs);
+  const resistedText =
+    progress.cravingsFaced === 0
+      ? "No cravings logged yet"
+      : `${progress.resisted} of ${progress.cravingsFaced} cravings resisted`;
+
   return (
     <Screen>
-      <ScreenTitle title="Today" subtitle="Dashboard arrives in Phase 5." />
+      <View style={styles.header}>
+        <Text style={styles.kicker}>Smoke-free for</Text>
+        <Text style={styles.timer} accessibilityRole="timer">
+          {formatElapsed(progress.elapsedMs)}
+        </Text>
+        <Text style={styles.since}>
+          since {formatDateTime(settings.quitAt)}
+        </Text>
+      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open SOS craving support"
-        onPress={() => router.push('/sos')}
-        style={({ pressed }) => [styles.sos, pressed && styles.pressed]}
-      >
-        <Text style={styles.sosText}>SOS</Text>
-      </Pressable>
+      <View style={styles.row}>
+        <StatCard
+          label="Cigarettes avoided"
+          value={String(Math.floor(progress.avoidedCigarettes))}
+        />
+        <StatCard
+          label="Money saved"
+          value={formatMoney(progress.moneySaved, settings.currency)}
+        />
+      </View>
 
-      <Link href="/milestones" style={styles.link}>
-        Go to Milestones (a Link component)
-      </Link>
+      <View style={styles.row}>
+        <StatCard label="Packs not bought" value={packsNotBought.toFixed(1)} />
+        <StatCard
+          label="Per day saved"
+          value={formatMoney(perDaySaved, settings.currency)}
+        />
+      </View>
+
+      <View style={styles.dialBlock}>
+        <ProgressDial
+          fraction={progress.smokeFreePct / 100}
+          value={formatPercent(progress.smokeFreePct)}
+          caption="Smoke-free"
+        />
+        <Text style={styles.resisted}>{resistedText}</Text>
+      </View>
+
+      {milestone ? (
+        <NextMilestoneCard progress={milestone} />
+      ) : (
+        <Text style={styles.allDone}>
+          Every milestone on the timeline is unlocked.
+        </Text>
+      )}
+
+      <SosButton onPress={() => router.push("/sos")} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  sos: {
-    alignSelf: 'center',
-    width: 160,
-    height: 160,
-    borderRadius: radius.pill,
-    backgroundColor: colors.sos,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: spacing.xl,
+  header: {
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
   },
-  pressed: {
-    opacity: 0.8,
+  kicker: {
+    color: colors.textMuted,
+    fontSize: font.small,
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
   },
-  sosText: {
-    color: '#FFFFFF',
-    fontSize: 36,
-    fontWeight: '900',
-    letterSpacing: 2,
+  timer: {
+    color: colors.text,
+    fontSize: font.hero,
+    fontWeight: "800",
+    fontVariant: ["tabular-nums"],
   },
-  link: {
-    color: colors.primary,
+  since: {
+    color: colors.textMuted,
+    fontSize: font.small,
+  },
+  row: {
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  dialBlock: {
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  resisted: {
+    color: colors.textMuted,
     fontSize: font.body,
-    textAlign: 'center',
+  },
+  allDone: {
+    color: colors.success,
+    fontSize: font.body,
+    textAlign: "center",
   },
 });
