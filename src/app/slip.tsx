@@ -48,6 +48,8 @@ export default function SlipScreen() {
   }
 
   function renderStep() {
+    if (!settings) return null;
+
     switch (step) {
       case 0:
         return (
