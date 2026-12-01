@@ -8,13 +8,14 @@ import {
   type Settings,
   type WishItem,
 } from '@/domain/types';
+import { deleteDocumentFile, deleteDocumentFolder } from '@/services/media';
 
 type AppState = {
   ready: boolean;
   error: string | null;
   settings: Settings | null;
   events: CravingEvent[]; // newest first
-  selfies: Record<string, MilestoneSelfie>; // keyed by milestone id
+  selfies: Record<string, MilestoneSelfie>;
   wishlist: WishItem[];
 
   boot: () => Promise<void>;
@@ -82,12 +83,17 @@ export const useAppStore = create<AppState>()((set, get) => ({
   },
 
   setSelfie: async (selfie) => {
+    const previous = get().selfies[selfie.milestoneId];
     await repo.upsertSelfie(selfie);
+    // Only delete the old file after the database points at the new one.
+    if (previous && previous.uri !== selfie.uri) deleteDocumentFile(previous.uri);
     set((state) => ({ selfies: { ...state.selfies, [selfie.milestoneId]: selfie } }));
   },
 
   removeSelfie: async (milestoneId) => {
+    const previous = get().selfies[milestoneId];
     await repo.deleteSelfie(milestoneId);
+    if (previous) deleteDocumentFile(previous.uri);
     set((state) => {
       const next = { ...state.selfies };
       delete next[milestoneId];
@@ -109,6 +115,8 @@ export const useAppStore = create<AppState>()((set, get) => ({
 
   resetAll: async () => {
     await repo.resetAllData();
+    deleteDocumentFolder('voice');
+    deleteDocumentFolder('selfies');
     set({ settings: null, events: [], selfies: {}, wishlist: [] });
   },
 }));

@@ -52,3 +52,12 @@ export function deleteTempFile(uri: string | null): void {
     // Temporary files may already have been purged by the OS.
   }
 }
+
+export function deleteDocumentFolder(folder: string): void {
+  try {
+    const directory = new Directory(Paths.document, folder);
+    if (directory.exists) directory.delete();
+  } catch {
+    // Nothing to delete.
+  }
+}

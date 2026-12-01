@@ -17,6 +17,15 @@
     "plugins": [
       "expo-router",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Intercept uses the front camera only when you choose to take a milestone selfie. Photos stay on this phone.",
+          "microphonePermission": "Intercept records a short voice note from you. It stays on this phone and plays back only during your craving sessions.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": "Intercept records a short voice note from you. It stays on this phone and plays back only during your craving sessions.",
