@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -7,7 +8,8 @@ import { configureNotificationHandler } from '@/services/notifications';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, font, spacing } from '@/theme/theme';
 
-// Module scope: runs once when the JS bundle loads, before any notification arrives.
+// Module scope: runs once when the bundle loads.
+void SplashScreen.preventAutoHideAsync();
 configureNotificationHandler();
 
 export default function RootLayout() {
@@ -22,6 +24,11 @@ export default function RootLayout() {
   useEffect(() => {
     void boot();
   }, [boot]);
+
+  // Hide the native splash once we can show something real (data or an error).
+  useEffect(() => {
+    if (ready || error) SplashScreen.hide();
+  }, [ready, error]);
 
   if (error) {
     return (

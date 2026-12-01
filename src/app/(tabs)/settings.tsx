@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Alert, Share, StyleSheet, Text } from 'react-native';
 import { VoiceNoteRecorder } from '@/components/VoiceNoteRecorder';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
@@ -60,6 +60,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
     }
     void persist();
   }
+  async function exportData() {
+    const { settings: current, events, wishlist } = useAppStore.getState();
+    const payload = { exportedAt: new Date().toISOString(), settings: current, events, wishlist };
+    await Share.share({ title: 'Intercept data', message: JSON.stringify(payload, null, 2) });
+  }
 
   function onDeleteAll() {
     Alert.alert('Delete all data?', 'This removes your settings, logs, selfies and wishlist from this phone.', [
@@ -100,6 +105,8 @@ function SettingsForm({ settings }: { settings: Settings }) {
           Disclaimer and sources
         </Link>
       </Section>
+
+      <PrimaryButton variant="secondary" title="Export my data" onPress={() => void exportData()} />
 
       <PrimaryButton variant="danger" title="Delete all data" onPress={onDeleteAll} />
     </Screen>

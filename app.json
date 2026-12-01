@@ -7,15 +7,32 @@
     "scheme": "intercept",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B1220",
+    "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.mohamedhassanamara.intercept"
+      "bundleIdentifier": "com.mohamedhassanamara.intercept",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.mohamedhassanamara.intercept"
+      "package": "com.mohamedhassanamara.intercept",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "monochromeImage": "./assets/adaptive-monochrome.png",
+        "backgroundColor": "#0B1220"
+      }
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#0B1220"
+        }
+      ],
       [
         "expo-camera",
         {
@@ -36,6 +53,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "color": "#5EEAD4",
           "defaultChannel": "danger-windows"
         }

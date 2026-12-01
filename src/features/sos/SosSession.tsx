@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PHYSIOLOGICAL_SIGH, pickAffirmation, SOS_TOTAL_MS, sosPhaseAt, type SosPhase } from '@/domain/sos';
+import { ChoiceChips } from '@/components/ChoiceChips';
+import { NumberStroopGame } from '@/features/sos/NumberStroopGame';
 import { BreathingCircle } from '@/features/sos/BreathingCircle';
 import { HoldAnchor } from '@/features/sos/HoldAnchor';
 import { SosComplete } from '@/features/sos/SosComplete';
@@ -35,6 +37,10 @@ export function SosSession({ onRestart }: { onRestart: () => void }) {
   const [affirmation] = useState(() => pickAffirmation());
   const loggedRef = useRef(false);
   const previousPhase = useRef<SosPhase>(phase);
+
+  const [focusTask, setFocusTask] = useState<'Colors' | 'Numbers'>('Colors');
+  const recordAnswer = (correct: boolean) =>
+    setStroop((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
 
   // Haptic "tick" whenever the phase changes.
   useEffect(() => {
@@ -92,11 +98,14 @@ export function SosSession({ onRestart }: { onRestart: () => void }) {
         {phase === 'breathe' ? (
           <BreathingCircle step={breathing.step} />
         ) : phase === 'focus' ? (
-          <StroopGame
-            onAnswer={(correct) =>
-              setStroop((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }))
-            }
-          />
+          <View style={{ alignSelf: 'stretch', gap: spacing.lg }}>
+            <ChoiceChips options={['Colors', 'Numbers'] as const} value={focusTask} onChange={setFocusTask} />
+            {focusTask === 'Colors' ? (
+              <StroopGame onAnswer={recordAnswer} />
+            ) : (
+              <NumberStroopGame onAnswer={recordAnswer} />
+            )}
+          </View>
         ) : (
           <VoicePhase affirmation={affirmation} />
         )}

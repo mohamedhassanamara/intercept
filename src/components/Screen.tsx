@@ -8,13 +8,16 @@ type ScreenProps = {
   scroll?: boolean;
 };
 
-// Every tab screen uses this wrapper: safe-area padding at the top,
-// consistent background, and scroll by default.
 export function Screen({ children, scroll = true }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          automaticallyAdjustKeyboardInsets
+        >
           {children}
         </ScrollView>
       ) : (
