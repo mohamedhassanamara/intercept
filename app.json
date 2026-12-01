@@ -16,7 +16,14 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sqlite"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Intercept records a short voice note from you. It stays on this phone and plays back only during your craving sessions.",
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

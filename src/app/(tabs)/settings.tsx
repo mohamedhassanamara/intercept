@@ -1,6 +1,7 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Alert, StyleSheet, Text } from 'react-native';
+import { VoiceNoteRecorder } from '@/components/VoiceNoteRecorder';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -80,6 +81,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
       <Section title="Danger windows" description="Reminders 10 minutes before each enabled window.">
         <DangerWindowsEditor windows={draft.dangerWindows} onChange={(dangerWindows) => patch({ dangerWindows })} />
+      </Section>
+
+      <Section title="Day-one voice note" description="Plays during the last 45 seconds of every SOS session.">
+        <VoiceNoteRecorder />
       </Section>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}

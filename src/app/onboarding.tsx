@@ -1,16 +1,22 @@
-import { useState } from 'react';
-import { Alert, StyleSheet, Text, View } from 'react-native';
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { Screen } from '@/components/Screen';
-import { ScreenTitle } from '@/components/ScreenTitle';
-import { Section } from '@/components/Section';
-import { DangerWindowsEditor } from '@/components/settings/DangerWindowsEditor';
-import { HabitFields } from '@/components/settings/HabitFields';
-import { QuitTimeFields } from '@/components/settings/QuitTimeFields';
-import { applyDraft, draftFromSettings, validateDraft, type SettingsDraft } from '@/domain/settingsDraft';
-import { DEFAULT_SETTINGS } from '@/domain/types';
-import { useAppStore } from '@/store/useAppStore';
-import { colors, font, radius, spacing } from '@/theme/theme';
+import { useState } from "react";
+import { Alert, StyleSheet, Text, View } from "react-native";
+import { VoiceNoteRecorder } from "@/components/VoiceNoteRecorder";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { Screen } from "@/components/Screen";
+import { ScreenTitle } from "@/components/ScreenTitle";
+import { Section } from "@/components/Section";
+import { DangerWindowsEditor } from "@/components/settings/DangerWindowsEditor";
+import { HabitFields } from "@/components/settings/HabitFields";
+import { QuitTimeFields } from "@/components/settings/QuitTimeFields";
+import {
+  applyDraft,
+  draftFromSettings,
+  validateDraft,
+  type SettingsDraft,
+} from "@/domain/settingsDraft";
+import { DEFAULT_SETTINGS } from "@/domain/types";
+import { useAppStore } from "@/store/useAppStore";
+import { colors, font, radius, spacing } from "@/theme/theme";
 
 const STEP_COUNT = 5;
 
@@ -22,14 +28,15 @@ export default function OnboardingScreen() {
     draftFromSettings({ ...DEFAULT_SETTINGS, quitAt: Date.now() }),
   );
 
-  const patch = (p: Partial<SettingsDraft>) => setDraft((d) => ({ ...d, ...p }));
+  const patch = (p: Partial<SettingsDraft>) =>
+    setDraft((d) => ({ ...d, ...p }));
   const habitError = validateDraft(draft);
   const canContinue = step !== 1 || habitError === null;
 
   async function finish() {
     const problem = validateDraft(draft);
     if (problem) {
-      Alert.alert('Check your answers', problem);
+      Alert.alert("Check your answers", problem);
       setStep(1);
       return;
     }
@@ -39,7 +46,10 @@ export default function OnboardingScreen() {
       await saveSettings({ ...applyDraft(draft), onboarded: true });
     } catch (error) {
       setSaving(false);
-      Alert.alert('Could not save', error instanceof Error ? error.message : String(error));
+      Alert.alert(
+        "Could not save",
+        error instanceof Error ? error.message : String(error),
+      );
     }
   }
 
@@ -49,27 +59,38 @@ export default function OnboardingScreen() {
         return (
           <Section title="Welcome to Intercept">
             <Text style={styles.body}>
-              Cravings usually rise, peak and pass within a few minutes. Intercept helps you ride each wave and
-              tracks your progress without ever resetting you to Day 0.
+              Cravings usually rise, peak and pass within a few minutes.
+              Intercept helps you ride each wave and tracks your progress
+              without ever resetting you to Day 0.
             </Text>
             <Text style={styles.disclaimer}>
-              Intercept is a self-help support tool, not medical treatment. It does not replace advice from a
-              doctor, pharmacist or stop-smoking service. If you feel unwell or unsafe, contact a health
+              Intercept is a self-help support tool, not medical treatment. It
+              does not replace advice from a doctor, pharmacist or stop-smoking
+              service. If you feel unwell or unsafe, contact a health
               professional.
             </Text>
           </Section>
         );
       case 1:
         return (
-          <Section title="Your smoking habit" description="Used to calculate cigarettes avoided and money saved.">
+          <Section
+            title="Your smoking habit"
+            description="Used to calculate cigarettes avoided and money saved."
+          >
             <HabitFields draft={draft} onChange={patch} />
             {habitError ? <Text style={styles.error}>{habitError}</Text> : null}
           </Section>
         );
       case 2:
         return (
-          <Section title="Your quit time" description="The timer starts here and never resets.">
-            <QuitTimeFields quitAt={draft.quitAt} onChange={(quitAt) => patch({ quitAt })} />
+          <Section
+            title="Your quit time"
+            description="The timer starts here and never resets."
+          >
+            <QuitTimeFields
+              quitAt={draft.quitAt}
+              onChange={(quitAt) => patch({ quitAt })}
+            />
           </Section>
         );
       case 3:
@@ -88,9 +109,12 @@ export default function OnboardingScreen() {
         return (
           <Section
             title="Your day-one voice note"
-            description="A short message from you today, played back during hard cravings."
+            description="It plays during the last 45 seconds of every SOS session."
           >
-            <Text style={styles.body}>Recording arrives in Phase 8. You can record it later in Settings.</Text>
+            <VoiceNoteRecorder />
+            <Text style={styles.body}>
+              Optional. You can record or replace it later in Settings.
+            </Text>
           </Section>
         );
     }
@@ -98,8 +122,15 @@ export default function OnboardingScreen() {
 
   return (
     <Screen>
-      <ScreenTitle title="Set up" subtitle={`Step ${step + 1} of ${STEP_COUNT}`} />
-      <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <ScreenTitle
+        title="Set up"
+        subtitle={`Step ${step + 1} of ${STEP_COUNT}`}
+      />
+      <View
+        style={styles.dots}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
         {Array.from({ length: STEP_COUNT }, (_, i) => (
           <View key={i} style={[styles.dot, i <= step && styles.dotActive]} />
         ))}
@@ -110,18 +141,26 @@ export default function OnboardingScreen() {
       <View style={styles.nav}>
         {step > 0 ? (
           <View style={styles.navItem}>
-            <PrimaryButton variant="secondary" title="Back" onPress={() => setStep((s) => s - 1)} />
+            <PrimaryButton
+              variant="secondary"
+              title="Back"
+              onPress={() => setStep((s) => s - 1)}
+            />
           </View>
         ) : null}
         <View style={styles.navItem}>
           {step < STEP_COUNT - 1 ? (
             <PrimaryButton
-              title={step === 0 ? 'I understand' : 'Continue'}
+              title={step === 0 ? "I understand" : "Continue"}
               disabled={!canContinue}
               onPress={() => setStep((s) => s + 1)}
             />
           ) : (
-            <PrimaryButton title={saving ? 'Saving…' : 'Start'} disabled={saving} onPress={finish} />
+            <PrimaryButton
+              title={saving ? "Saving…" : "Start"}
+              disabled={saving}
+              onPress={finish}
+            />
           )}
         </View>
       </View>
@@ -148,7 +187,7 @@ const styles = StyleSheet.create({
     fontSize: font.small,
   },
   dots: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.sm,
   },
   dot: {
@@ -161,7 +200,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   nav: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.md,
   },
   navItem: {
