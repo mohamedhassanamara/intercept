@@ -21,6 +21,7 @@ type SettingsRow = {
   danger_windows: string;
   voice_note_uri: string | null;
   onboarded: number;
+  reminders_enabled: number;
 };
 
 type EventRow = {
@@ -66,6 +67,7 @@ function rowToSettings(row: SettingsRow): Settings {
     dangerWindows: parseWindows(row.danger_windows),
     voiceNoteUri: row.voice_note_uri,
     onboarded: row.onboarded === 1,
+    remindersEnabled: row.reminders_enabled === 1,
   };
 }
 
@@ -94,8 +96,9 @@ export async function saveSettings(s: Settings): Promise<void> {
   const db = await getDb();
   await db.runAsync(
     `INSERT INTO settings
-       (id, cigs_per_day, pack_price, cigs_per_pack, currency, quit_at, danger_windows, voice_note_uri, onboarded)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
+       (id, cigs_per_day, pack_price, cigs_per_pack, currency, quit_at, danger_windows,
+        voice_note_uri, onboarded, reminders_enabled)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        cigs_per_day = excluded.cigs_per_day,
        pack_price = excluded.pack_price,
@@ -104,7 +107,8 @@ export async function saveSettings(s: Settings): Promise<void> {
        quit_at = excluded.quit_at,
        danger_windows = excluded.danger_windows,
        voice_note_uri = excluded.voice_note_uri,
-       onboarded = excluded.onboarded`,
+       onboarded = excluded.onboarded,
+       reminders_enabled = excluded.reminders_enabled`,
     [
       s.cigsPerDay,
       s.packPrice,
@@ -114,6 +118,7 @@ export async function saveSettings(s: Settings): Promise<void> {
       JSON.stringify(s.dangerWindows),
       s.voiceNoteUri,
       s.onboarded ? 1 : 0,
+      s.remindersEnabled ? 1 : 0,
     ],
   );
 }

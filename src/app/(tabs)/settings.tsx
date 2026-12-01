@@ -6,6 +6,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Section } from '@/components/Section';
+import { ReminderToggle } from '@/components/settings/ReminderToggle';
 import { DangerWindowsEditor } from '@/components/settings/DangerWindowsEditor';
 import { HabitFields } from '@/components/settings/HabitFields';
 import { QuitTimeFields } from '@/components/settings/QuitTimeFields';
@@ -81,6 +82,10 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
       <Section title="Danger windows" description="Reminders 10 minutes before each enabled window.">
         <DangerWindowsEditor windows={draft.dangerWindows} onChange={(dangerWindows) => patch({ dangerWindows })} />
+      </Section>
+
+      <Section title="Reminders" description="Local notifications only. Nothing leaves your phone.">
+        <ReminderToggle />
       </Section>
 
       <Section title="Day-one voice note" description="Plays during the last 45 seconds of every SOS session.">

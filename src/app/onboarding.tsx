@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Alert, StyleSheet, Text, View } from "react-native";
-import { VoiceNoteRecorder } from "@/components/VoiceNoteRecorder";
-import { PrimaryButton } from "@/components/PrimaryButton";
+import { VoiceNoteRecorder } from '@/components/VoiceNoteRecorder';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ReminderToggle } from '@/components/settings/ReminderToggle';
 import { Screen } from "@/components/Screen";
 import { ScreenTitle } from "@/components/ScreenTitle";
 import { Section } from "@/components/Section";
@@ -103,6 +104,7 @@ export default function OnboardingScreen() {
               windows={draft.dangerWindows}
               onChange={(dangerWindows) => patch({ dangerWindows })}
             />
+            <ReminderToggle />
           </Section>
         );
       default:

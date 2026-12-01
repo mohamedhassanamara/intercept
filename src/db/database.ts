@@ -1,6 +1,6 @@
-import * as SQLite from 'expo-sqlite';
+import * as SQLite from "expo-sqlite";
 
-const DB_NAME = 'intercept.db';
+const DB_NAME = "intercept.db";
 
 // Each entry moves the schema up by one version. Never edit a shipped entry;
 // append a new one instead.
@@ -41,11 +41,16 @@ const MIGRATIONS: string[] = [
     created_at INTEGER NOT NULL
   );
   `,
+  `
+    ALTER TABLE settings ADD COLUMN reminders_enabled INTEGER NOT NULL DEFAULT 0;
+    `,
 ];
 
 async function migrate(db: SQLite.SQLiteDatabase): Promise<void> {
-  await db.execAsync('PRAGMA journal_mode = WAL;');
-  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  await db.execAsync("PRAGMA journal_mode = WAL;");
+  const row = await db.getFirstAsync<{ user_version: number }>(
+    "PRAGMA user_version",
+  );
   let version = row?.user_version ?? 0;
 
   while (version < MIGRATIONS.length) {

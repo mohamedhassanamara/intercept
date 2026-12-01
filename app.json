@@ -32,6 +32,13 @@
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#5EEAD4",
+          "defaultChannel": "danger-windows"
+        }
       ]
     ],
     "experiments": {

@@ -17,6 +17,7 @@ export type Settings = {
   dangerWindows: DangerWindow[];
   voiceNoteUri: string | null;
   onboarded: boolean;
+  remindersEnabled: boolean;
 };
 
 export const TRIGGERS = [
@@ -89,4 +90,5 @@ export const DEFAULT_SETTINGS: Settings = {
   dangerWindows: DEFAULT_DANGER_WINDOWS,
   voiceNoteUri: null,
   onboarded: false,
+  remindersEnabled: false,
 };
