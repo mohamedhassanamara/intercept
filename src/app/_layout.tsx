@@ -1,16 +1,16 @@
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { useAppStore } from '@/store/useAppStore';
-import { colors, font, spacing } from '@/theme/theme';
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { useAppStore } from "@/store/useAppStore";
+import { colors, font, spacing } from "@/theme/theme";
 
 export default function RootLayout() {
   const ready = useAppStore((s) => s.ready);
   const error = useAppStore((s) => s.error);
   const boot = useAppStore((s) => s.boot);
+  const onboarded = useAppStore((s) => s.settings?.onboarded ?? false);
 
-  // Open the database once when the app starts.
   useEffect(() => {
     void boot();
   }, [boot]);
@@ -41,12 +41,21 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="sos"
-          options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false }}
-        />
-        <Stack.Screen name="about" />
+        <Stack.Protected guard={onboarded}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="sos"
+            options={{
+              presentation: "fullScreenModal",
+              animation: "fade",
+              gestureEnabled: false,
+            }}
+          />
+          <Stack.Screen name="about" />
+        </Stack.Protected>
+        <Stack.Protected guard={!onboarded}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
       </Stack>
     </>
   );
@@ -55,8 +64,8 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.bg,
     padding: spacing.xl,
     gap: spacing.md,
@@ -64,11 +73,11 @@ const styles = StyleSheet.create({
   errorTitle: {
     color: colors.danger,
     fontSize: font.title,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   errorDetail: {
     color: colors.textMuted,
     fontSize: font.small,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });
