@@ -31,7 +31,7 @@ the craving wave in real time and tracking progress without ever resetting to "D
 - **Private by design**: no account, no server, no analytics. All data stays on the device.
 
 ## Architecture
-
+```mermaid
 flowchart TD
     subgraph UI["src/app — screens (Expo Router)"]
         Tabs["Today · Milestones · Log · Insights · Settings"]
@@ -65,7 +65,7 @@ flowchart TD
     Store --> Media
     Data --> SQLite
     Store -.->|settings change| Notify
-
+```
 Layers and rules:
 
 - `src/app/` screens (Expo Router, file-based) talk only to the Zustand store.
@@ -93,7 +93,7 @@ Layers and rules:
 
 Requirements: Node 24 LTS, Android Studio (emulator) or a phone, an Expo account.
 
-    git clone https://github.com/<you>/intercept.git
+    git clone https://github.com/mohamedhassanamara/intercept.git
     cd intercept
     npm install
     npm run android        # builds and installs the development build
